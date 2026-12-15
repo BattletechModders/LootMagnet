@@ -32,16 +32,16 @@ namespace LootMagnet
         {
             int maxMoney = initialContractValue;
             this.MRBFees = (int)Math.Ceiling(maxMoney * Mod.Config.Holdback.DisputeMRBFeeFactor);
-            Mod.Log.Info?.Write($"Disputing contract: ({contractName}) - maxMoney:{maxMoney} MRB Fees:{MRBFees}");
+            Mod.Log.Info?.Log($"Disputing contract: ({contractName}) - maxMoney:{maxMoney} MRB Fees:{MRBFees}");
 
             float rawSuccess = Mod.Config.Holdback.DisputeSuccessBase + Mod.Config.Holdback.DisputeMRBSuccessFactor * Helper.MRBCfgIdx();
             int randBound = (int)Math.Ceiling(rawSuccess * Mod.Config.Holdback.DisputeSuccessRandomBound);
             float successRand = Mod.Random.Next(randBound);
             this.SuccessChance = rawSuccess - successRand;
-            Mod.Log.Info?.Write($"  rawSuccess:{rawSuccess} randBound:{randBound} rand:{successRand} finalSuccess:{this.SuccessChance}%");
+            Mod.Log.Info?.Log($"  rawSuccess:{rawSuccess} randBound:{randBound} rand:{successRand} finalSuccess:{this.SuccessChance}%");
 
             this.Picks = Mod.Random.Next(Mod.Config.Holdback.DisputePicks[0], Mod.Config.Holdback.DisputePicks[1]);
-            Mod.Log.Info?.Write($"  picks: {this.Picks}");
+            Mod.Log.Info?.Log($"  picks: {this.Picks}");
         }
 
         public Outcome GetOutcome()
@@ -49,12 +49,12 @@ namespace LootMagnet
             float roll = Mod.Random.Next(100);
             if (roll > SuccessChance)
             {
-                Mod.Log.Info?.Write($"Roll {roll} vs. {SuccessChance} is a failure.");
+                Mod.Log.Info?.Log($"Roll {roll} vs. {SuccessChance} is a failure.");
                 return Outcome.FAILURE;
             }
             else
             {
-                Mod.Log.Info?.Write($"Roll {roll} vs. {SuccessChance} is a success.");
+                Mod.Log.Info?.Log($"Roll {roll} vs. {SuccessChance} is a success.");
                 return Outcome.SUCCESS;
             }
         }
@@ -71,7 +71,7 @@ namespace LootMagnet
             float rollup = Mod.Config.RollupMRBValue[MRBCfgIdx()];
             float result = (float)Math.Floor(rollup * multi);
 
-            Mod.Log.Debug?.Write($"rollup:{rollup} x multi:{multi} = result:{result}");
+            Mod.Log.Debug?.Log($"rollup:{rollup} x multi:{multi} = result:{result}");
             return result;
         }
 
@@ -134,15 +134,15 @@ namespace LootMagnet
             float partCost = Mod.Config.RollupPartsInsideMechUsePartCost ? mechDef.SimGameMechPartCost : mechDef.Description.Cost;
             float parts = (mechThreshold > partCost) ? (structureParts * (partCost / mechThreshold)) : structureParts;
             int tonnageModifier = GetTonnageSalvageSlotsMod(mechDef);
-            Mod.Log.Info?.Write($"GetChassisSalvageSlotsCount {mechDef.Description.Id} partCost:{partCost} mechThreshold:{mechThreshold} structureParts:{structureParts} parts:{parts} tonnageMod:{tonnageModifier}");
+            Mod.Log.Info?.Log($"GetChassisSalvageSlotsCount {mechDef.Description.Id} partCost:{partCost} mechThreshold:{mechThreshold} structureParts:{structureParts} parts:{parts} tonnageMod:{tonnageModifier}");
             return Mathf.CeilToInt(parts) + tonnageModifier;
         }
         public static int GetInventorySalvageSlotsCount(List<MechComponentDef> inventory)
         {
-            Mod.Log.Info?.Write($"GetInventorySalvageSlotsCount {inventory.Count} strategy:{Mod.Config.RollupComponentsInsideMechStrategy}");
+            Mod.Log.Info?.Log($"GetInventorySalvageSlotsCount {inventory.Count} strategy:{Mod.Config.RollupComponentsInsideMechStrategy}");
             if (Mod.Config.RollupComponentsInsideMechStrategy == FullUnitComponentRollupType.FlatModifier) {
                 float mod = GetSalvageThresholdMod(false);
-                Mod.Log.Info?.Write($" flat modifier:{mod}");
+                Mod.Log.Info?.Log($" flat modifier:{mod}");
                 return Mathf.CeilToInt(inventory.Count * mod);
             }else
             if(Mod.Config.RollupComponentsInsideMechStrategy == FullUnitComponentRollupType.AvgCost)
@@ -159,13 +159,13 @@ namespace LootMagnet
                 if (avgcost < componentThreshold) {
                     result = Mathf.CeilToInt(inventory.Count * avgcost / componentThreshold);
                 }
-                Mod.Log.Info?.Write($" avg cost:{avgcost} componentThreshold:{componentThreshold} result:{result}");
+                Mod.Log.Info?.Log($" avg cost:{avgcost} componentThreshold:{componentThreshold} result:{result}");
             }else
             if(Mod.Config.RollupComponentsInsideMechStrategy == FullUnitComponentRollupType.FlatModifier)
             {
                 float componentThreshold = Mod.Config.DeveloperMode ? 0.001f : (GetSalvageThresholdMod(false));
                 int result = componentThreshold > 0f ? Mathf.CeilToInt(inventory.Count * componentThreshold) : inventory.Count;
-                Mod.Log.Info?.Write($" componentThreshold:{componentThreshold} result:{result}");
+                Mod.Log.Info?.Log($" componentThreshold:{componentThreshold} result:{result}");
             }
             else
             if ((Mod.Config.RollupComponentsInsideMechStrategy == FullUnitComponentRollupType.UpToThreshold) || (Mod.Config.RollupComponentsInsideMechStrategy == FullUnitComponentRollupType.UpToThresholdSame))
@@ -179,7 +179,7 @@ namespace LootMagnet
                 {
                     if (inventory[0].Description.Cost > componentThreshold)
                     {
-                        Mod.Log.Info?.Write($" {inventory[0].Description.Id}:{inventory[0].Description.Cost}");
+                        Mod.Log.Info?.Log($" {inventory[0].Description.Id}:{inventory[0].Description.Cost}");
                         return inventory.Count;
                     }
                     else
@@ -193,7 +193,7 @@ namespace LootMagnet
                     return 0;
                 }
                 int components_in_slot = 1;
-                Mod.Log.Info?.Write($" {inventory[0].Description.Id}:{inventory[0].Description.Cost} {tempCost} slot {result} components:{components_in_slot}");
+                Mod.Log.Info?.Log($" {inventory[0].Description.Id}:{inventory[0].Description.Cost} {tempCost} slot {result} components:{components_in_slot}");
                 for (int t = 1; t < inventory.Count; ++t) 
                 {
                     var component = inventory[t];
@@ -201,7 +201,7 @@ namespace LootMagnet
                     {
                         tempCost = componentThreshold;
                         ++result; components_in_slot = 1;
-                        Mod.Log.Info?.Write($" {component.Description.Id}:{component.Description.Cost} {tempCost} slot {result} components:{components_in_slot}");
+                        Mod.Log.Info?.Log($" {component.Description.Id}:{component.Description.Cost} {tempCost} slot {result} components:{components_in_slot}");
                         continue;
                     }
                     if (Mod.Config.RollupComponentsInsideMechStrategy == FullUnitComponentRollupType.UpToThresholdSame)
@@ -210,7 +210,7 @@ namespace LootMagnet
                         {
                             tempCost = componentThreshold - component.Description.Cost;
                             ++result; components_in_slot = 1;
-                            Mod.Log.Info?.Write($" {component.Description.Id}:{component.Description.Cost} {tempCost} slot {result} components:{components_in_slot}");
+                            Mod.Log.Info?.Log($" {component.Description.Id}:{component.Description.Cost} {tempCost} slot {result} components:{components_in_slot}");
                             continue;
                         }
                     }
@@ -220,9 +220,9 @@ namespace LootMagnet
                     }
                     tempCost -= component.Description.Cost;
                     ++components_in_slot;
-                    Mod.Log.Info?.Write($" {component.Description.Id}:{component.Description.Cost} {tempCost} slot {result} components:{components_in_slot}");
+                    Mod.Log.Info?.Log($" {component.Description.Id}:{component.Description.Cost} {tempCost} slot {result} components:{components_in_slot}");
                 }
-                Mod.Log.Info?.Write($" result:{result}");
+                Mod.Log.Info?.Log($" result:{result}");
                 return result;
             }
             return inventory.Count;
@@ -239,21 +239,21 @@ namespace LootMagnet
             float mechThreshold = Mod.Config.DeveloperMode ? 999999999f : GetSalvageThreshold(true);
             foreach (SalvageDef rawDef in toRollup)
             {
-                Mod.Log.Debug?.Write($"Found {rawDef.Count} of salvage:'{rawDef?.Description?.Name}' / '{rawDef?.Description.Id}' with rewardId:'{rawDef?.RewardID}'");
+                Mod.Log.Debug?.Log($"Found {rawDef.Count} of salvage:'{rawDef?.Description?.Name}' / '{rawDef?.Description.Id}' with rewardId:'{rawDef?.RewardID}'");
 
                 if (rawDef.Type == SalvageDef.SalvageType.COMPONENT && componentThreshold > 0)
                 {
-                    Mod.Log.Info?.Write($"  Rolling up {rawDef.Count} of component salvage:'{rawDef?.Description?.Name}' with value:{rawDef.Description.Cost} threshold:{componentThreshold.ToString("0")}");
+                    Mod.Log.Info?.Log($"  Rolling up {rawDef.Count} of component salvage:'{rawDef?.Description?.Name}' with value:{rawDef.Description.Cost} threshold:{componentThreshold.ToString("0")}");
                     RollupSalvageDef(rawDef, componentThreshold, rolledUpSalvage);
                 }
                 else if (rawDef.Type == SalvageDef.SalvageType.MECH_PART && mechThreshold > 0)
                 {
-                    Mod.Log.Info?.Write($"  Rolling up {rawDef.Count} of mech part salvage:'{rawDef?.Description?.Name}' with value:{rawDef.Description.Cost} threshold:{mechThreshold.ToString("0")}");
+                    Mod.Log.Info?.Log($"  Rolling up {rawDef.Count} of mech part salvage:'{rawDef?.Description?.Name}' with value:{rawDef.Description.Cost} threshold:{mechThreshold.ToString("0")}");
                     RollupSalvageDef(rawDef, mechThreshold, rolledUpSalvage);
                 }
                 else
                 {
-                    Mod.Log.Info?.Write($"  No roll up {rawDef.Count} {rawDef.Type}:'{rawDef?.Description?.Name}' with value:{rawDef.Description.Cost} threshold:{mechThreshold.ToString("0")}");
+                    Mod.Log.Info?.Log($"  No roll up {rawDef.Count} {rawDef.Type}:'{rawDef?.Description?.Name}' with value:{rawDef.Description.Cost} threshold:{mechThreshold.ToString("0")}");
                     rolledUpSalvage.Add(rawDef);
                 }
             }
@@ -272,23 +272,23 @@ namespace LootMagnet
                 }
                 else
                 {
-                    Mod.Log.Info?.Write($"WARNING: salvageDef.rewardID:({salvageDef?.RewardID}) is null or has null description: {salvageDef?.Description?.Id}");
+                    Mod.Log.Info?.Log($"WARNING: salvageDef.rewardID:({salvageDef?.RewardID}) is null or has null description: {salvageDef?.Description?.Id}");
                 }
 
                 int rollupCount = (int)Math.Ceiling(threshold / sDefCost);
-                Mod.Log.Debug?.Write($"  threshold:{threshold.ToString("0")} / cost:{salvageDef?.Description?.Cost} = result:{rollupCount}");
+                Mod.Log.Debug?.Log($"  threshold:{threshold.ToString("0")} / cost:{salvageDef?.Description?.Cost} = result:{rollupCount}");
 
                 bool isBlacklisted = IsBlacklisted(salvageDef);
                 if (isBlacklisted)
                 {
-                    Mod.Log.Info?.Write($"  BLACKLISTED: {salvageDef?.MechComponentDef?.Description?.Id} cannot be rolled up. Skipping. ");
+                    Mod.Log.Info?.Log($"  BLACKLISTED: {salvageDef?.MechComponentDef?.Description?.Id} cannot be rolled up. Skipping. ");
                     salvage.Add(salvageDef);
                 }
                 else if (rollupCount > 1)
                 {
                     int buckets = (int)Math.Floor(salvageDef.Count / (double)rollupCount);
                     int remainder = salvageDef.Count % rollupCount;
-                    Mod.Log.Debug?.Write($"count:{salvageDef.Count} / limit:{rollupCount} = buckets:{buckets}, remainder:{remainder}");
+                    Mod.Log.Debug?.Log($"count:{salvageDef.Count} / limit:{rollupCount} = buckets:{buckets}, remainder:{remainder}");
 
                     int i = 0;
                     for (i = 0; i < buckets; i++)
@@ -312,7 +312,7 @@ namespace LootMagnet
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, $"Failed to rollup salvageDef '{salvageDef?.Description?.Id}'");
+                Mod.Log.Error?.Log($"Failed to rollup salvageDef '{salvageDef?.Description?.Id}'", e);
             }
         }
 
@@ -320,14 +320,14 @@ namespace LootMagnet
         public static bool IsBlacklisted(SalvageDef salvageDef)
         {
 
-            Mod.Log.Debug?.Write($"Checking item '{salvageDef?.Description?.Id}' for blacklisting.");
+            Mod.Log.Debug?.Log($"Checking item '{salvageDef?.Description?.Id}' for blacklisting.");
             try
             {
                 // If the blacklist config contains the componentDef
                 if (Mod.Config.RollupBlacklist?.Count > 0 &&
                     Mod.Config.RollupBlacklist.Contains(salvageDef?.MechComponentDef?.Description?.Id))
                 {
-                    Mod.Log.Debug?.Write($"  Component blacklisted by id: {salvageDef?.MechComponentDef?.Description?.Id}");
+                    Mod.Log.Debug?.Log($"  Component blacklisted by id: {salvageDef?.MechComponentDef?.Description?.Id}");
                     return true;
                 }
 
@@ -338,7 +338,7 @@ namespace LootMagnet
                     salvageDef.MechComponentDef.Is<LootMagnetComp>(out LootMagnetComp lootComponent) &&
                     lootComponent.Blacklisted)
                 {
-                    Mod.Log.Debug?.Write($"  Component blacklisted by CC:LootMagnetComp.");
+                    Mod.Log.Debug?.Log($"  Component blacklisted by CC:LootMagnetComp.");
                     return true;
                 }
 #endif
@@ -352,7 +352,7 @@ namespace LootMagnet
                             // If the blacklist config contains the componentDef
                             if (Mod.Config.RollupBlacklistTags.Contains(componentTag))
                             {
-                                Mod.Log.Debug?.Write($"  Component blacklisted by component tag: {componentTag}");
+                                Mod.Log.Debug?.Log($"  Component blacklisted by component tag: {componentTag}");
                                 return true;
                             }
                         }
@@ -362,7 +362,7 @@ namespace LootMagnet
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, $"Failed to test blacklist for item: {salvageDef?.Description?.Id}");
+                Mod.Log.Error?.Log($"Failed to test blacklist for item: {salvageDef?.Description?.Id}", e);
             }
 
             return false;
@@ -375,21 +375,21 @@ namespace LootMagnet
             // Filter to mech parts only
             List<SalvageDef> allMechParts = potentialSalvage.Where(sd => sd.Type == SalvageDef.SalvageType.MECH_PART).ToList();
             int mechPartsToHoldback = Mod.Random.Next(Mod.Config.Holdback.MechParts[0], Mod.Config.Holdback.MechParts[1]);
-            Mod.Log.Info?.Write($"Holding back up to {mechPartsToHoldback} mech parts.");
+            Mod.Log.Info?.Log($"Holding back up to {mechPartsToHoldback} mech parts.");
 
             foreach (SalvageDef salvageDef in allMechParts)
             {
-                Mod.Log.Debug?.Write($"Evaluating mech:({salvageDef.Description.Name}) with parts:{salvageDef.Count} for holdback.");
+                Mod.Log.Debug?.Log($"Evaluating mech:({salvageDef.Description.Name}) with parts:{salvageDef.Count} for holdback.");
                 if (mechPartsToHoldback == 0)
                 {
-                    Mod.Log.Info?.Write($"No more parts to holdback, skipping.");
+                    Mod.Log.Info?.Log($"No more parts to holdback, skipping.");
                     break;
                 }
                 else if (mechPartsToHoldback >= salvageDef.Count)
                 {
                     ModState.HeldbackParts.Add(salvageDef);
                     mechPartsToHoldback -= salvageDef.Count;
-                    Mod.Log.Debug?.Write($"Holding back all {mechPartsToHoldback} parts of mech:({salvageDef.Description.Name}).");
+                    Mod.Log.Debug?.Log($"Holding back all {mechPartsToHoldback} parts of mech:({salvageDef.Description.Name}).");
                 }
                 else if (mechPartsToHoldback < salvageDef.Count)
                 {
@@ -398,7 +398,7 @@ namespace LootMagnet
                         Count = mechPartsToHoldback
                     };
                     ModState.HeldbackParts.Add(partialDef);
-                    Mod.Log.Debug?.Write($"Holding back {mechPartsToHoldback} parts of mech:({salvageDef.Description.Name}), leaving {salvageDef.Count} parts.");
+                    Mod.Log.Debug?.Log($"Holding back {mechPartsToHoldback} parts of mech:({salvageDef.Description.Name}), leaving {salvageDef.Count} parts.");
                     mechPartsToHoldback = 0;
                     break;
                 }
@@ -417,36 +417,36 @@ namespace LootMagnet
                 int adjustedCost = (int)Math.Ceiling(mechPart.Description.Cost / (double)mechPartsForAssembly);
                 if (adjustedCost >= valueCap) { valueCap = adjustedCost; }
                 compensation += adjustedCost;
-                Mod.Log.Info?.Write($"Mech part:({mechPart.Description.Id}::{mechPart.Description.Name}) has " +
+                Mod.Log.Info?.Log($"Mech part:({mechPart.Description.Id}::{mechPart.Description.Name}) has " +
                     $"raw cost:{mechPart.Description.Cost} / {mechPartsForAssembly} = {adjustedCost}");
             }
 
             RepCfg repCfg = Mod.Config.Reputation.Find(r => r.Reputation == (Rep)FactionCfgIdx());
             double adjValueCap = Math.Ceiling(valueCap * repCfg.HoldbackValueCapMulti);
-            Mod.Log.Info?.Write($"Total compensation: {compensation} valueCap:{valueCap} adjValueCap:{adjValueCap}");
+            Mod.Log.Info?.Log($"Total compensation: {compensation} valueCap:{valueCap} adjValueCap:{adjValueCap}");
 
             // Filter to components only
             List<SalvageDef> allComponents = potentialSalvage.Where(sd => sd.Type == SalvageDef.SalvageType.COMPONENT).ToList();
             foreach (SalvageDef compSDef in allComponents)
             {
-                Mod.Log.Info?.Write($"   Component:{compSDef.Description.Id}::{compSDef.Description.Name}");
+                Mod.Log.Info?.Log($"   Component:{compSDef.Description.Id}::{compSDef.Description.Name}");
                 bool isBlacklisted = IsBlacklisted(compSDef);
                 if (isBlacklisted)
                 {
-                    Mod.Log.Info?.Write($"   Blacklisted: skipping.");
+                    Mod.Log.Info?.Log($"   Blacklisted: skipping.");
                 }
                 else if (compSDef.Description.Cost > adjValueCap)
                 {
-                    Mod.Log.Info?.Write($"   cost:{compSDef.Description.Cost} greater than cap, skipping.");
+                    Mod.Log.Info?.Log($"   cost:{compSDef.Description.Cost} greater than cap, skipping.");
                 }
                 else if (compSDef.Description.Cost > compensation)
                 {
-                    Mod.Log.Info?.Write($"   remaining compensation:{compensation} less than cost:{compSDef.Description.Cost}, skipping.");
+                    Mod.Log.Info?.Log($"   remaining compensation:{compensation} less than cost:{compSDef.Description.Cost}, skipping.");
                 }
                 else
                 {
                     int available = (int)Math.Floor(compensation / compSDef.Description.Cost);
-                    Mod.Log.Info?.Write($" - remaining compensation:{compensation} / cost: {compSDef.Description.Cost} = available:{available}");
+                    Mod.Log.Info?.Log($" - remaining compensation:{compensation} / cost: {compSDef.Description.Cost} = available:{available}");
 
                     // TODO: Test for too large a stack here / do div by 3 to reduce large stacks
                     int adjAvailable = (available > 10) ? (int)Math.Ceiling(available / 3.0f) : available;
@@ -456,7 +456,7 @@ namespace LootMagnet
                         Count = compSDef.Count + adjAvailable
                     };
                     ModState.CompensationParts.Add(equivDef);
-                    Mod.Log.Info?.Write($" - rawCount:{compSDef.Count} to adjCost:{equivDef.Count}");
+                    Mod.Log.Info?.Log($" - rawCount:{compSDef.Count} to adjCost:{equivDef.Count}");
 
                     // Reduce the remaining compensation
                     compensation = compensation - (compSDef.Description.Cost * adjAvailable);
@@ -467,7 +467,7 @@ namespace LootMagnet
             {
                 if (sDef.Count > Mod.Config.CompensationMaxRollupQuantity)
                 {
-                    Mod.Log.Info?.Write($"Part: {sDef.Description?.Id} has quantity {sDef.Count} greater than max rollup. Capping quantity at {Mod.Config.CompensationMaxRollupQuantity}");
+                    Mod.Log.Info?.Log($"Part: {sDef.Description?.Id} has quantity {sDef.Count} greater than max rollup. Capping quantity at {Mod.Config.CompensationMaxRollupQuantity}");
                     sDef.Count = Mod.Config.CompensationMaxRollupQuantity;
                 }
             }
@@ -475,7 +475,7 @@ namespace LootMagnet
             if (compensation > 0)
             {
                 // TODO: Should this come back as cbills?
-                Mod.Log.Info?.Write($" Compensation of {compensation} remaining and unpaid!");
+                Mod.Log.Info?.Log($" Compensation of {compensation} remaining and unpaid!");
             }
 
         }
@@ -493,19 +493,19 @@ namespace LootMagnet
                     if (spSDef == null) { break; }
                     if (spSDef.Count == rest_count)
                     {
-                        Mod.Log.Debug?.Write($"  Removing salvageDef:({spSDef.Description.Id}_{spSDef.Description.Name}_{spSDef.RewardID}) with count:{spSDef.Count} ");
+                        Mod.Log.Debug?.Log($"  Removing salvageDef:({spSDef.Description.Id}_{spSDef.Description.Name}_{spSDef.RewardID}) with count:{spSDef.Count} ");
                         ModState.PotentialSalvage.Remove(spSDef);
                         break;
                     }
                     else if(spSDef.Count > rest_count)
                     {
                         spSDef.Count = spSDef.Count - rest_count;
-                        Mod.Log.Debug?.Write($"  reducing salvageDef:({spSDef.Description.Id}_{spSDef.Description.Name}_{spSDef.RewardID}) to count:{spSDef.Count} ");
+                        Mod.Log.Debug?.Log($"  reducing salvageDef:({spSDef.Description.Id}_{spSDef.Description.Name}_{spSDef.RewardID}) to count:{spSDef.Count} ");
                         break;
                     }
                     else
                     {
-                        Mod.Log.Debug?.Write($"  Removing salvageDef:({spSDef.Description.Id}_{spSDef.Description.Name}_{spSDef.RewardID}) with count:{spSDef.Count} ");
+                        Mod.Log.Debug?.Log($"  Removing salvageDef:({spSDef.Description.Id}_{spSDef.Description.Name}_{spSDef.RewardID}) with count:{spSDef.Count} ");
                         ModState.PotentialSalvage.Remove(spSDef);
                         rest_count -= spSDef.Count;
                     }
@@ -515,13 +515,13 @@ namespace LootMagnet
             {
                 if (holdbackDef.Count == spSDef.Count)
                 {
-                    Mod.Log.Debug?.Write($"  Removing salvageDef:({spSDef.Description.Id}_{spSDef.Description.Name}_{spSDef.RewardID}) with count:{spSDef.Count} ");
+                    Mod.Log.Debug?.Log($"  Removing salvageDef:({spSDef.Description.Id}_{spSDef.Description.Name}_{spSDef.RewardID}) with count:{spSDef.Count} ");
                     ModState.PotentialSalvage.Remove(spSDef);
                 }
                 else
                 {
                     spSDef.Count = spSDef.Count - holdbackDef.Count;
-                    Mod.Log.Debug?.Write($"  reducing salvageDef:({spSDef.Description.Id}_{spSDef.Description.Name}_{spSDef.RewardID}) to count:{spSDef.Count} ");
+                    Mod.Log.Debug?.Log($"  reducing salvageDef:({spSDef.Description.Id}_{spSDef.Description.Name}_{spSDef.RewardID}) to count:{spSDef.Count} ");
                 }
             }
         }
@@ -545,7 +545,7 @@ namespace LootMagnet
         public static SalvageDef CloneToXName(SalvageDef salvageDef, int quantity, int count)
         {
 
-            //Mod.Log.Debug?.Write($"CloneToXName {salvageDef.Description.Id} displayName:{salvageDef.Description.UIName} rewardId:{salvageDef.RewardID}");
+            //Mod.Log.Debug?.Log($"CloneToXName {salvageDef.Description.Id} displayName:{salvageDef.Description.UIName} rewardId:{salvageDef.RewardID}");
             // don't create QTY:1 strings
             string displayName = !String.IsNullOrEmpty(salvageDef.Description.UIName) ? salvageDef.Description.UIName : salvageDef.Description.Name;
             int qty_pos = displayName.IndexOf(" <lowercase>[QTY:");
@@ -581,7 +581,7 @@ namespace LootMagnet
                 Count = 1
             };
 
-            Mod.Log.Debug?.Write($"Incoming for {quantity}, Cost in {salvageDef.Description.Cost}, out {newDef.Description.Cost} displayName:{newDef.Description.UIName} rewardId:{newDef.RewardID}");
+            Mod.Log.Debug?.Log($"Incoming for {quantity}, Cost in {salvageDef.Description.Cost}, out {newDef.Description.Cost} displayName:{newDef.Description.UIName} rewardId:{newDef.RewardID}");
             return newDef;
         }
 
@@ -643,19 +643,19 @@ namespace LootMagnet
         public static void CalculateAndAddAvailableSalvage(AAR_SalvageScreen salvageScreen, List<SalvageDef> potentialSalvage)
         {
             AAR_SalvageSelection salvageSelection = salvageScreen.salvageSelection;
-            Mod.Log.Debug?.Write("CAAAS - found salvage selection.");
+            Mod.Log.Debug?.Log("CAAAS - found salvage selection.");
 
             foreach (SalvageDef item in potentialSalvage)
             {
                 salvageScreen.AddNewSalvageEntryToWidget(item, salvageSelection.GetInventoryWidget());
             }
-            Mod.Log.Debug?.Write("CAAAS - added all salvage entries.");
+            Mod.Log.Debug?.Log("CAAAS - added all salvage entries.");
 
             List <ListElementController_BASE_NotListView> allSalvageControllers = salvageScreen.AllSalvageControllers;
-            Mod.Log.Debug?.Write("CAAAS - found salvage controllers");
+            Mod.Log.Debug?.Log("CAAAS - found salvage controllers");
 
             salvageScreen.totalSalvageMadeAvailable = allSalvageControllers.Count;
-            Mod.Log.Debug?.Write("CAAAS - updated salvageController count");
+            Mod.Log.Debug?.Log("CAAAS - updated salvageController count");
 
             try
             {
@@ -663,7 +663,7 @@ namespace LootMagnet
             }catch(Exception e)
             {
                 UIManager.logger.LogException(e);
-                Mod.Log.Info?.Write(e.ToString());
+                Mod.Log.Info?.Log(e.ToString());
             }
 
             // Update the contract potential salvage

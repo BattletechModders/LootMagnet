@@ -18,7 +18,7 @@ namespace LootMagnet.Utils
     {
         public static string SerializeLocal(this ModConfig config)
         {
-            Mod.Log.Info?.Write("ModConfig.SerializeLocal");
+            Mod.Log.Info?.Log("ModConfig.SerializeLocal");
             JObject json = JObject.FromObject(config);
             PropertyInfo[] props = config.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public);
             foreach (PropertyInfo prop in props)
@@ -39,14 +39,14 @@ namespace LootMagnet.Utils
         public static void ApplyLocal(this ModConfig configSettings, ModConfig local)
         {
             PropertyInfo[] props = configSettings.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public);
-            Mod.Log.Info?.Write("ModConfig.ApplyLocal");
+            Mod.Log.Info?.Log("ModConfig.ApplyLocal");
             foreach (PropertyInfo prop in props)
             {
                 bool skip = true;
                 object[] attrs = prop.GetCustomAttributes(true);
                 foreach (object attr in attrs) { if ((attr as GameplaySafe) != null) { skip = false; break; } };
                 if (skip) { continue; }
-                Mod.Log.Info?.Write(" updating:" + prop.Name);
+                Mod.Log.Info?.Log(" updating:" + prop.Name);
                 prop.SetValue(configSettings, prop.GetValue(local));
             }
         }
@@ -69,7 +69,7 @@ namespace LootMagnet.Utils
             if (set == null) { set = Mod.GlobalConfig; }
             JObject jsettigns = JObject.FromObject(set);
             PropertyInfo[] props = set.GetType().GetProperties(BindingFlags.Instance | BindingFlags.Public);
-            Mod.Log.Info?.Write("LocalSettingsHelper.SaveSettings");
+            Mod.Log.Info?.Log("LocalSettingsHelper.SaveSettings");
             foreach (PropertyInfo prop in props)
             {
                 bool skip = true;
@@ -77,7 +77,7 @@ namespace LootMagnet.Utils
                 foreach (object attr in attrs) { if ((attr as GameplaySafe) != null) { skip = false; break; } };
                 if (skip == false) { continue; }
                 jsettigns.Remove(prop.Name);
-                Mod.Log.Info?.Write(" removing:" + prop.Name);
+                Mod.Log.Info?.Log(" removing:" + prop.Name);
             }
             return jsettigns.ToString(Formatting.Indented);
         }
@@ -90,7 +90,7 @@ namespace LootMagnet.Utils
             }
             catch (Exception e)
             {
-                Mod.Log.Info?.Write(e.ToString());
+                Mod.Log.Info?.Log(e.ToString());
             }
         }
     }

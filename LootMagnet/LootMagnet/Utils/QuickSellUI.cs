@@ -40,7 +40,7 @@ namespace LootMagnet.Utils
             try
             {
                 if (get_SaleShops == null) { return; }
-                Mod.Log.Info?.Write($"OnSellItems {id}:{componentType} count:{count} cost:{cost}");
+                Mod.Log.Info?.Log($"OnSellItems {id}:{componentType} count:{count} cost:{cost}");
                 ShopDefItem shopDefItem = new ShopDefItem(
                     id, Shop.ComponentTypeToStopItemType(componentType), 1f, count, false, false, cost
                 );
@@ -48,13 +48,13 @@ namespace LootMagnet.Utils
                 IEnumerable saleShops = get_SaleShops.GetValue(null) as IEnumerable;
                 foreach (var saleShop in saleShops)
                 {
-                    Mod.Log.Info?.Write($" {saleShop.GetType().FullName}");
+                    Mod.Log.Info?.Log($" {saleShop.GetType().FullName}");
                     if (saleShop.GetType().GetInterface("IShopDescriptor") == null) { continue; }
-                    Mod.Log.Info?.Write($"  has IShopDescriptor");
+                    Mod.Log.Info?.Log($"  has IShopDescriptor");
                     if (Traverse.Create(saleShop).Property<bool>("CanUse").Value == false) { continue; }
-                    Mod.Log.Info?.Write($"  CanUse");
+                    Mod.Log.Info?.Log($"  CanUse");
                     if (Traverse.Create(saleShop).Method("OnSellItem", shopDefItem, count).GetValue<bool>() == false) { continue; }
-                    Mod.Log.Info?.Write($"  OnSellItem");
+                    Mod.Log.Info?.Log($"  OnSellItem");
                     break;
                     //if (saleShop is IShopDescriptor shopDescriptor && shopDescriptor.CanUse && saleShop.OnSellItem(shopDefItem, num1))
                     //break;
@@ -73,11 +73,11 @@ namespace LootMagnet.Utils
                     Type CustomShops_Control = assembly.GetType("CustomShops.Control");
                     if(CustomShops_Control != null)
                     {
-                        Mod.Log.Info?.Write($"{CustomShops_Control.FullName} found");
+                        Mod.Log.Info?.Log($"{CustomShops_Control.FullName} found");
                         QuickSellHelper.get_SaleShops = AccessTools.Field(CustomShops_Control, "SaleShops");
                         if (get_SaleShops != null)
                         {
-                            Mod.Log.Info?.Write($"  {get_SaleShops.Name} found");
+                            Mod.Log.Info?.Log($"  {get_SaleShops.Name} found");
                         }
                     }
                     else
@@ -87,11 +87,11 @@ namespace LootMagnet.Utils
                     Type CustomShops_UIControler = assembly.GetType("CustomShops.UIControler");
                     if(CustomShops_UIControler != null)
                     {
-                        Mod.Log.Info?.Write($"{CustomShops_UIControler.FullName} found");
+                        Mod.Log.Info?.Log($"{CustomShops_UIControler.FullName} found");
                         QuickSellHelper.CustomShops_SellItem = AccessTools.Method(CustomShops_UIControler, "SellItem");
                         if (CustomShops_SellItem != null)
                         {
-                            Mod.Log.Info?.Write($"  {CustomShops_SellItem.Name} found");
+                            Mod.Log.Info?.Log($"  {CustomShops_SellItem.Name} found");
                         }
                     }
                 }
@@ -106,21 +106,21 @@ namespace LootMagnet.Utils
                     Type MechLabFixPublic = assembly.GetType("BattletechPerformanceFix.MechlabFix.MechLabFixPublic");
                     if (MechLabFixPublic != null)
                     {
-                        Mod.Log.Info?.Write($"{MechLabFixPublic.FullName} found");
+                        Mod.Log.Info?.Log($"{MechLabFixPublic.FullName} found");
                         PropertyInfo prop = AccessTools.Property(MechLabFixPublic, "RawInventory");
                         if (prop != null)
                         {
-                            Mod.Log.Info?.Write($" {prop.Name} found");
+                            Mod.Log.Info?.Log($" {prop.Name} found");
                             get_RawInventoryPerfFix = prop.GetMethod;
                         }
                         else
                         {
-                            Mod.Log.Info?.Write($" BattletechPerformanceFix.MechlabFix.MechLabFixPublic.RawInventory not found");
+                            Mod.Log.Info?.Log($" BattletechPerformanceFix.MechlabFix.MechLabFixPublic.RawInventory not found");
                         }
                     }
                     else
                     {
-                        Mod.Log.Info?.Write($"BattletechPerformanceFix.MechlabFix.MechLabFixPublic not found");
+                        Mod.Log.Info?.Log($"BattletechPerformanceFix.MechlabFix.MechLabFixPublic not found");
                     }
                 }
                 if (assembly.FullName.StartsWith("CustomFilters, Version="))
@@ -128,20 +128,20 @@ namespace LootMagnet.Utils
                     Type MechLabFixPublic = assembly.GetType("CustomFilters.MechLabScrolling.MechLabFixPublic");
                     if (MechLabFixPublic != null)
                     {
-                        Mod.Log.Info?.Write($"{MechLabFixPublic.FullName} found");
+                        Mod.Log.Info?.Log($"{MechLabFixPublic.FullName} found");
                         get_GetRawInventoryCustomFilter = AccessTools.Method(MechLabFixPublic, "GetRawInventory");
                         if (get_GetRawInventoryCustomFilter != null)
                         {
-                            Mod.Log.Info?.Write($" {get_GetRawInventoryCustomFilter.Name} found");
+                            Mod.Log.Info?.Log($" {get_GetRawInventoryCustomFilter.Name} found");
                         }
                         else
                         {
-                            Mod.Log.Info?.Write($" CustomFilters.MechLabScrolling.MechLabFixPublic.GetRawInventory not found");
+                            Mod.Log.Info?.Log($" CustomFilters.MechLabScrolling.MechLabFixPublic.GetRawInventory not found");
                         }
                     }
                     else
                     {
-                        Mod.Log.Info?.Write($"CustomFilters.MechLabScrolling.MechLabFixPublic not found");
+                        Mod.Log.Info?.Log($"CustomFilters.MechLabScrolling.MechLabFixPublic not found");
                     }
                 }
             }
@@ -185,7 +185,7 @@ namespace LootMagnet.Utils
         }
         public static void SellItem(this RewardsPopup reward, ListElementController_BASE_NotListView item)
         {
-            Mod.Log.Info?.Write($"SellItem reward rare:{(reward.rarestSalvageDef == null?"null":reward.rarestSalvageDef.Description.Id)} cur:{(item.salvageDef == null?"null":item.salvageDef.Description.Id)}");
+            Mod.Log.Info?.Log($"SellItem reward rare:{(reward.rarestSalvageDef == null?"null":reward.rarestSalvageDef.Description.Id)} cur:{(item.salvageDef == null?"null":item.salvageDef.Description.Id)}");
             if (reward.rarestSalvageDef == item.salvageDef)
             {
                 GenericPopupBuilder.Create(GenericPopupType.Warning, "CAN'T SELL MAIN REWARD ITEM").AddFader().Render();
@@ -194,7 +194,7 @@ namespace LootMagnet.Utils
             ShopDefItem matchingItem = null;
             foreach (var shopItem in reward.allShopDefItems)
             {
-                Mod.Log.Info?.Write($" {shopItem.GUID}:{shopItem.Count}");
+                Mod.Log.Info?.Log($" {shopItem.GUID}:{shopItem.Count}");
                 if (shopItem.Count <= 0) { continue; }
                 if (shopItem.GUID == item.salvageDef.Description.Id) {
                     matchingItem = shopItem;
@@ -203,13 +203,13 @@ namespace LootMagnet.Utils
             }
             if(matchingItem == null)
             {
-                Mod.Log.Warn?.Write($"Can't find matching item for {item.salvageDef.Description.Id}");
+                Mod.Log.Warning?.Log($"Can't find matching item for {item.salvageDef.Description.Id}");
                 return;
             }
             var cost = item.salvageDef.Description.Cost;
             var sellCost = Mathf.FloorToInt(cost * UnityGameInstance.BattleTechGame.Simulation.Constants.Finances.ShopSellModifier);
 
-            Mod.Log.Info?.Write($"Selling {matchingItem?.GUID} worth {item.salvageDef.Description.Cost}" +
+            Mod.Log.Info?.Log($"Selling {matchingItem?.GUID} worth {item.salvageDef.Description.Cost}" +
                           $" x {UnityGameInstance.BattleTechGame.Simulation.Constants.Finances.ShopSellModifier} shopSellModifier = {item.salvageDef.Description.Cost * UnityGameInstance.BattleTechGame.Simulation.Constants.Finances.ShopSellModifier}");
 
             UnityGameInstance.BattleTechGame.Simulation.AddFunds(sellCost, "LootMagnet", false, true);
@@ -240,19 +240,19 @@ namespace LootMagnet.Utils
         }
         public static void SellItem(this AAR_SalvageScreen salvageScreen, ListElementController_BASE_NotListView item)
         {
-            Mod.Log.Info?.Write($"SellItem salvage:{item.salvageDef.Description.Id} cost:{item.salvageDef.GetDefSellCost()} count:{item.salvageDef.GetRealSalvageCount()}");
+            Mod.Log.Info?.Log($"SellItem salvage:{item.salvageDef.Description.Id} cost:{item.salvageDef.GetDefSellCost()} count:{item.salvageDef.GetRealSalvageCount()}");
             List<SalvageDef> salvageResults = salvageScreen.contract.SalvageResults;
             SalvageDef matchingItem = salvageResults.FirstOrDefault(x => x == item.salvageDef);
             if (matchingItem == null)
             {
-                Mod.Log.Warn?.Write($"Can't find matching item for {item.salvageDef.Description.Id}");
+                Mod.Log.Warning?.Log($"Can't find matching item for {item.salvageDef.Description.Id}");
                 return;
             }
             var count = item.salvageDef.GetRealSalvageCount();
             var cost = item.salvageDef.GetDefSellCost();
             var itemCost = Mathf.FloorToInt(cost * salvageScreen.Sim.Constants.Finances.ShopSellModifier);
             var sellCost = itemCost * count;
-            Mod.Log.Info?.Write($"Selling {matchingItem?.GUID} worth {cost}" +
+            Mod.Log.Info?.Log($"Selling {matchingItem?.GUID} worth {cost}" +
                           $" x {salvageScreen.Sim.Constants.Finances.ShopSellModifier} shopSellModifier x {count} = {sellCost}");
 
             salvageScreen.Sim.AddFunds(sellCost, "LootMagnet", false, true);
@@ -290,7 +290,7 @@ namespace LootMagnet.Utils
         public static void SellItem(this MechLabPanel mechLabPanel, ListElementController_BASE_NotListView item, bool all)
         {
             if (mechLabPanel.Sim == null) { return; }
-            Mod.Log.Info?.Write($"SellItem mechlab:{item.componentDef.Description.Id} cost:{item.componentDef.Description.Cost} count:{item.quantity}");
+            Mod.Log.Info?.Log($"SellItem mechlab:{item.componentDef.Description.Id} cost:{item.componentDef.Description.Cost} count:{item.quantity}");
             ListElementController_BASE_NotListView matchingItem = null;
             var ownerListCustom = BTPerfFixRawInventory(mechLabPanel);
             if(ownerListCustom != null)
@@ -304,14 +304,14 @@ namespace LootMagnet.Utils
             }
             if (matchingItem == null)
             {
-                Mod.Log.Warn?.Write($"Can't find matching item for {item.componentDef.Description.Id}");
+                Mod.Log.Warning?.Log($"Can't find matching item for {item.componentDef.Description.Id}");
                 return;
             }
             int count = (all ? matchingItem.quantity : 1);
             var itemCost = Mathf.FloorToInt(item.componentDef.Description.Cost * mechLabPanel.Sim.Constants.Finances.ShopSellModifier);
             var sellCost = itemCost * count;
 
-            Mod.Log.Info?.Write($"Selling {item.componentDef.Description.Id} worth {item.componentDef.Description.Cost}" +
+            Mod.Log.Info?.Log($"Selling {item.componentDef.Description.Id} worth {item.componentDef.Description.Cost}" +
                           $" x {mechLabPanel.Sim.Constants.Finances.ShopSellModifier} shopSellModifier x {count} = {sellCost}");
 
             mechLabPanel.Sim.AddFunds(sellCost, "LootMagnet", false, true);
@@ -340,7 +340,7 @@ namespace LootMagnet.Utils
                 matchingItem.quantity -= 1;
                 mechLabPanel.Sim.RemoveItemStat(matchingItem.componentDef.Description.Id, SimGameState.GetTypeFromComponent(matchingItem.componentDef.ComponentType), false);
             }
-            Mod.Log.Warn?.Write($" quantity:{matchingItem.quantity}");
+            Mod.Log.Warning?.Log($" quantity:{matchingItem.quantity}");
             if (item.quantity <= 0)
             {
                 if (matchingItem.ItemWidget.DropParent != null)
@@ -392,7 +392,7 @@ namespace LootMagnet.Utils
         }
         public void Pool()
         {
-            Mod.Log.Info?.Write($"QuickSellUIItem.Pool");
+            Mod.Log.Info?.Log($"QuickSellUIItem.Pool");
             this.owner = null;
             this.enabled = false;
             if (priceElement != null) { priceElement.SetActive(false); }
@@ -411,7 +411,7 @@ namespace LootMagnet.Utils
                 if (UnityGameInstance.BattleTechGame.Simulation == null) { return; }
                 if (this.priceText == null) { return; }
                 int count = usePreCount ? owner.salvageDef.GetPreSalvageCount() : owner.salvageDef.GetRealSalvageCount();
-                Mod.Log.Info?.Write($"UpdatePrice: {owner.salvageDef.Description.Id}:{owner.salvageDef.Type} id:{owner.salvageDef.RewardID} cost:{owner.salvageDef.GetDefSellCost()} count:{owner.salvageDef.Count} count:{count} sellMod:{UnityGameInstance.BattleTechGame.Simulation.Constants.Finances.ShopSellModifier}");
+                Mod.Log.Info?.Log($"UpdatePrice: {owner.salvageDef.Description.Id}:{owner.salvageDef.Type} id:{owner.salvageDef.RewardID} cost:{owner.salvageDef.GetDefSellCost()} count:{owner.salvageDef.Count} count:{count} sellMod:{UnityGameInstance.BattleTechGame.Simulation.Constants.Finances.ShopSellModifier}");
                 var cost = owner.salvageDef.GetDefSellCost() * count;
                 var sellCost = Mathf.FloorToInt(cost * UnityGameInstance.BattleTechGame.Simulation.Constants.Finances.ShopSellModifier);
                 this.priceText.SetText("{0}", sellCost);
@@ -419,7 +419,7 @@ namespace LootMagnet.Utils
             }catch(Exception e)
             {
                 UIManager.logger.LogException(e);
-                Mod.Log.Error?.Write(e.ToString());
+                Mod.Log.Error?.Log(e.ToString());
             }
         }
         public void UpdateMechLabPrice()
@@ -431,7 +431,7 @@ namespace LootMagnet.Utils
                 if (UnityGameInstance.BattleTechGame.Simulation == null) { return; }
                 if (this.priceText == null) { return; }
                 int count = 1;
-                Mod.Log.Info?.Write($"UpdatePrice: {owner.componentDef.Description.Id}:{owner.componentDef.ComponentType} cost:{owner.componentDef.Description.Cost} count:{owner.quantity} sellMod:{UnityGameInstance.BattleTechGame.Simulation.Constants.Finances.ShopSellModifier}");
+                Mod.Log.Info?.Log($"UpdatePrice: {owner.componentDef.Description.Id}:{owner.componentDef.ComponentType} cost:{owner.componentDef.Description.Cost} count:{owner.quantity} sellMod:{UnityGameInstance.BattleTechGame.Simulation.Constants.Finances.ShopSellModifier}");
                 var cost = owner.componentDef.Description.Cost * count;
                 var sellCost = Mathf.FloorToInt(cost * UnityGameInstance.BattleTechGame.Simulation.Constants.Finances.ShopSellModifier);
                 this.priceText.SetText("{0}", sellCost);
@@ -440,7 +440,7 @@ namespace LootMagnet.Utils
             catch (Exception e)
             {
                 UIManager.logger.LogException(e);
-                Mod.Log.Error?.Write(e.ToString());
+                Mod.Log.Error?.Log(e.ToString());
             }
         }
         public static QuickSellUIItem Instantine(InventoryItemElement_NotListView parent)
@@ -454,12 +454,12 @@ namespace LootMagnet.Utils
             TOOLTIP2.transform.SetParent(TOOLTIP.transform.parent);
             var main_tr = parent.gameObject.GetComponent<RectTransform>();
             TOOLTIP2_TR.pivot = new Vector2(0f, 0.5f);
-            Mod.Log.Info?.Write("QuickSellUIItem. InitAndCreate");
+            Mod.Log.Info?.Log("QuickSellUIItem. InitAndCreate");
             TOOLTIP2_TR.sizeDelta = new Vector2(TYPE_ICON_TR.sizeDelta.x - main_tr.sizeDelta.x, 0f);
             TOOLTIP_TR.sizeDelta = new Vector2(-TYPE_ICON_TR.sizeDelta.x, 0f);
             TOOLTIP_TR.anchoredPosition = new Vector2(TYPE_ICON_TR.sizeDelta.x / 2f, 1);
             TOOLTIP2_TR.anchoredPosition = new Vector2(0f,1f);
-            Mod.Log.Info?.Write($" TYPE_ICON_TR:{TYPE_ICON_TR.sizeDelta} main_tr:{main_tr.sizeDelta} TOOLTIP_TR:{TOOLTIP_TR.sizeDelta},{TOOLTIP_TR.anchoredPosition}");
+            Mod.Log.Info?.Log($" TYPE_ICON_TR:{TYPE_ICON_TR.sizeDelta} main_tr:{main_tr.sizeDelta} TOOLTIP_TR:{TOOLTIP_TR.sizeDelta},{TOOLTIP_TR.anchoredPosition}");
             var tooltip2 = TOOLTIP2.GetComponent<HBSTooltip>();
             if (tooltip2 != null) { GameObject.Destroy(tooltip2); }
             //parent.gameObject.name = ListElementController_BASE_NotListView.INVENTORY_ELEMENT_PREFAB_NotListView + FullMechSalvageInfo.FULL_MECH_SUFFIX + "(Clone)";
@@ -505,7 +505,7 @@ namespace LootMagnet.Utils
         public override void OnPointerClick(PointerEventData eventData)
         {
             
-            Mod.Log.Info?.Write($"QuickSellUIItem.OnPointerClick {eventData.clickCount}");
+            Mod.Log.Info?.Log($"QuickSellUIItem.OnPointerClick {eventData.clickCount}");
             try
             {
                 this.owner?.SellItem(eventData.clickCount);
@@ -518,7 +518,7 @@ namespace LootMagnet.Utils
         }
         public override void OnPointerEnter(PointerEventData eventData)
         {
-            Mod.Log.Info?.Write($"QuickSellUIItem.OnPointerEnter");
+            Mod.Log.Info?.Log($"QuickSellUIItem.OnPointerEnter");
             this.owner?.ItemWidget?.tooltip?.OnPointerEnter(eventData);
             if (this.owner != null)
             {
@@ -527,7 +527,7 @@ namespace LootMagnet.Utils
         }
         public override void OnPointerExit(PointerEventData eventData)
         {
-            Mod.Log.Info?.Write($"QuickSellUIItem.OnPointerExit");
+            Mod.Log.Info?.Log($"QuickSellUIItem.OnPointerExit");
             this.owner?.ItemWidget?.tooltip?.OnPointerExit(eventData);
             if (this.owner != null)
             {

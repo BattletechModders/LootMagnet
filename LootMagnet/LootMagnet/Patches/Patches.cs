@@ -21,7 +21,7 @@ namespace LootMagnet
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Info?.Write($"== Resolving salvage for contract:'{__instance.Name}' / '{__instance.GUID}' with result:{__instance.TheMissionResult}");
+            Mod.Log.Info?.Log($"== Resolving salvage for contract:'{__instance.Name}' / '{__instance.GUID}' with result:{__instance.TheMissionResult}");
         }
     }
 
@@ -44,15 +44,15 @@ namespace LootMagnet
 
                 ModState.IsEmployerAlly = simulation.IsFactionAlly(ModState.Employer);
                 ModState.MRBRating = simulation.GetCurrentMRBLevel(); // Normalize to 0 indexing
-                Mod.Log.Info?.Write($"At contract start for employer: Employer:({ModState.Employer}):  " +
+                Mod.Log.Info?.Log($"At contract start for employer: Employer:({ModState.Employer}):  " +
                     $"employerRep:{ModState.EmployerRep}  employerIsAllied:{ModState.IsEmployerAlly}  " +
                     $"MRBRating: {ModState.MRBRating}  MRBIndex: {Helper.MRBCfgIdx()}");
 
                 // Calculate the rollup, reputation and etc:
-                Mod.Log.Info?.Write($" -- Contract Rollup Idx: {Helper.MRBCfgIdx()} => " +
+                Mod.Log.Info?.Log($" -- Contract Rollup Idx: {Helper.MRBCfgIdx()} => " +
                     $"RawRollup: {Mod.Config.RollupMRBValue[Helper.MRBCfgIdx()]}");
                 RepCfg repCfg = Mod.Config.Reputation[Helper.FactionCfgIdx()];
-                Mod.Log.Info?.Write($" -- Faction Rep Idx: {Helper.FactionCfgIdx()} => " +
+                Mod.Log.Info?.Log($" -- Faction Rep Idx: {Helper.FactionCfgIdx()} => " +
                     $"Reputation: {repCfg.Reputation}  " +
                     $"RollupMultiComponent: {repCfg.RollupMultiComponent}  RollupMultiMech: {repCfg.RollupMultiMech}  " +
                     $"HoldbackTrigger: {repCfg.HoldbackTrigger}  HoldbackValueCapMulti: {repCfg.HoldbackValueCapMulti}");
@@ -66,13 +66,13 @@ namespace LootMagnet
     {
         public static void Postfix(ListElementController_SalvageMechPart_NotListView __instance, InventoryItemElement_NotListView theWidget)
         {
-            Mod.Log.Debug?.Write($"LEC_SMP_NLV:RIOW - entered");
+            Mod.Log.Debug?.Log($"LEC_SMP_NLV:RIOW - entered");
             if (__instance.salvageDef != null && __instance.salvageDef.RewardID != null && __instance.salvageDef.RewardID.Contains("_qty"))
             {
                 int qtyIdx = __instance.salvageDef.RewardID.IndexOf("_qty");
                 string countS = __instance.salvageDef.RewardID.Substring(qtyIdx + 4);
                 int count = int.Parse(countS);
-                Mod.Log.Debug?.Write($"LEC_SMP_NLV:RIOW - found quantity {count}, changing mechdef");
+                Mod.Log.Debug?.Log($"LEC_SMP_NLV:RIOW - found quantity {count}, changing mechdef");
 
                 DescriptionDef currentDesc = __instance.mechDef.Chassis.Description;
                 string displayName = !String.IsNullOrEmpty(currentDesc.UIName) ? currentDesc.UIName : currentDesc.Name;
@@ -135,31 +135,31 @@ namespace LootMagnet
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Debug?.Write($"C:ATFS - entered.");
+            Mod.Log.Debug?.Log($"C:ATFS - entered.");
             if (def?.RewardID != null)
             {
                 if (def.RewardID.Contains("_qty"))
                 {
-                    Mod.Log.Debug?.Write($"  Salvage ({def.Description.Name}) has rewardID:({def.RewardID}) with multiple quantities");
+                    Mod.Log.Debug?.Log($"  Salvage ({def.Description.Name}) has rewardID:({def.RewardID}) with multiple quantities");
                     int qtyIdx = def.RewardID.IndexOf("_qty");
                     string countS = def.RewardID.Substring(qtyIdx + "_qty".Length);
-                    Mod.Log.Debug?.Write($"  Salvage ({def.Description.Name}) with rewardID:({def.RewardID}) will be given count: {countS}");
+                    Mod.Log.Debug?.Log($"  Salvage ({def.Description.Name}) with rewardID:({def.RewardID}) will be given count: {countS}");
                     int count = int.Parse(countS);
                     def.Count = count;
                 }
                 else
                 {
-                    Mod.Log.Debug?.Write($"  Salvage ({def.Description.Name}) has rewardID:({def.RewardID})");
+                    Mod.Log.Debug?.Log($"  Salvage ({def.Description.Name}) has rewardID:({def.RewardID})");
                     List<string> compPartIds = ModState.CompensationParts.Select(sd => sd.RewardID).ToList();
                     if (compPartIds.Contains(def.RewardID))
                     {
-                        Mod.Log.Debug?.Write($" Found item in compensation that was randomly assigned.");
+                        Mod.Log.Debug?.Log($" Found item in compensation that was randomly assigned.");
                     }
                 }
             }
             else
             {
-                Mod.Log.Debug?.Write($"  RewardId was null for def:({def?.Description?.Name})");
+                Mod.Log.Debug?.Log($"  RewardId was null for def:({def?.Description?.Name})");
             }
         }
     }
@@ -172,7 +172,7 @@ namespace LootMagnet
         {
             if (!__runOriginal) return;
 
-            Mod.Log.Debug?.Write("AAR_SS:CAAAS entered.");
+            Mod.Log.Debug?.Log("AAR_SS:CAAAS entered.");
 
             // Calculate potential salvage, which will be rolled up at this point (including mechs!)
             ModState.PotentialSalvage = __instance.contract.GetPotentialSalvage();
@@ -187,17 +187,17 @@ namespace LootMagnet
             bool canHoldback = Mod.Config.Holdback.Enabled && (Thread.CurrentThread.isFlagSet("LootMagnet_supress_dialog") == false) && (ModState.Employer != null) && ModState.Employer.DoesGainReputation;
             float triggerChance = Helper.GetHoldbackTriggerChance();
             float holdbackRoll = Mod.Random.Next(101);
-            Mod.Log.Info?.Write($"Holdback roll:{holdbackRoll}% triggerChance:{triggerChance}% hasMechParts:{hasMechParts} canHoldback:{canHoldback}");
+            Mod.Log.Info?.Log($"Holdback roll:{holdbackRoll}% triggerChance:{triggerChance}% hasMechParts:{hasMechParts} canHoldback:{canHoldback}");
 
             if (canHoldback && hasMechParts && holdbackRoll <= triggerChance)
             {
-                Mod.Log.Info?.Write($"Holdback triggered, determining disputed mech parts.");
+                Mod.Log.Info?.Log($"Holdback triggered, determining disputed mech parts.");
                 Helper.CalculateHoldback(ModState.PotentialSalvage);
                 Helper.CalculateCompensation(ModState.PotentialSalvage);
             }
 
             __instance.totalSalvageMadeAvailable = ModState.PotentialSalvage.Count - ModState.HeldbackParts.Count;
-            Mod.Log.Info?.Write($"Setting totalSalvageMadeAvailable = potentialSalvage: {ModState.PotentialSalvage.Count} - heldbackParts: {ModState.HeldbackParts.Count}");
+            Mod.Log.Info?.Log($"Setting totalSalvageMadeAvailable = potentialSalvage: {ModState.PotentialSalvage.Count} - heldbackParts: {ModState.HeldbackParts.Count}");
 
             if (ModState.HeldbackParts.Count > 0)
             {
@@ -228,7 +228,7 @@ namespace LootMagnet
             // Skip if the UI element isn't visible
             if (!__instance.Visible)
             {
-                Mod.Log.Info?.Write("SalvageChosen not visible, but ConvertToFinalState called - this should not happen, skipping.");
+                Mod.Log.Info?.Log("SalvageChosen not visible, but ConvertToFinalState called - this should not happen, skipping.");
                 return;
             }
 
@@ -237,13 +237,13 @@ namespace LootMagnet
             {
                 if (iie.controller != null && iie.controller.salvageDef != null && iie.controller.salvageDef.Type != SalvageDef.SalvageType.MECH_PART)
                 {
-                    Mod.Log.Debug?.Write($"Enabling non-mechpart for clicking: {iie.controller.salvageDef.Description.Id}");
+                    Mod.Log.Debug?.Log($"Enabling non-mechpart for clicking: {iie.controller.salvageDef.Description.Id}");
                     iie.SetClickable(true);
                 }
             }
 
             // Update text with Quick Sell instructions
-            string localText = new Text(Mod.Config.LocalizedText[ModConfig.LT_QUICK_SELL], new object[] { }).ToString();
+            string localText = new Text(Mod.LocalizedText.Labels[ModText.LT_QUICK_SELL], []).ToString();
             __instance.howManyReceivedText.SetText(string.Concat(__instance.howManyReceivedText.text, localText));
 
             // Painful, full-context searches here
@@ -261,7 +261,7 @@ namespace LootMagnet
     {
         public static void Prefix(ref bool __runOriginal)
         {
-            Mod.Log.Debug?.Write("Resetting QuickSell state.");
+            Mod.Log.Debug?.Log("Resetting QuickSell state.");
             ModState.Contract = null;
             ModState.SimGameState = null;
             ModState.AAR_SalvageScreen = null;
@@ -279,7 +279,7 @@ namespace LootMagnet
         public static void Postfix(InventoryItemElement_NotListView __instance)
         {
 
-            Mod.Log.Info?.Write($"InventoryItemElement_NotListView.OnButtonClicked UseImprovedSellUI:{Mod.Config.UseImprovedSellUI}");
+            Mod.Log.Info?.Log($"InventoryItemElement_NotListView.OnButtonClicked UseImprovedSellUI:{Mod.Config.UseImprovedSellUI}");
             if (Mod.Config.UseImprovedSellUI) { return; }
             // have to be holding shift
             if (!(Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)))
@@ -295,14 +295,14 @@ namespace LootMagnet
 
             if (ModState.SimGameState == null || ModState.AAR_SalvageScreen == null)
             {
-                Mod.Log.Warn?.Write("Expected state variables were null when performing quick sell - skipping!");
+                Mod.Log.Warning?.Log("Expected state variables were null when performing quick sell - skipping!");
                 return;
             }
 
             // Ensure we can access the necessary UI elements before adding money
             if (__instance.DropParent is AAR_SalvageChosen salvageChosen)
             {
-                Mod.Log.Info?.Write("Checking contract salvage against controller item");
+                Mod.Log.Info?.Log("Checking contract salvage against controller item");
                 List<SalvageDef> salvageResults = ModState.Contract.SalvageResults;
                 SalvageDef matchingItem = salvageResults.FirstOrDefault(x => x == __instance.controller.salvageDef);
                 if (matchingItem != null)
@@ -311,7 +311,7 @@ namespace LootMagnet
                     var cost = __instance.controller.salvageDef.Description.Cost;
                     var sellCost = Mathf.FloorToInt(cost * ModState.SimGameState.Constants.Finances.ShopSellModifier);
 
-                    Mod.Log.Info?.Write($"Selling {matchingItem?.Description.Name} worth {matchingItem?.Description.Cost}" +
+                    Mod.Log.Info?.Log($"Selling {matchingItem?.Description.Name} worth {matchingItem?.Description.Cost}" +
                                   $" x {ModState.SimGameState.Constants.Finances.ShopSellModifier} shopSellModifier = {matchingItem?.Description.Cost * ModState.SimGameState.Constants.Finances.ShopSellModifier}");
 
                     ModState.SimGameState.AddFunds(sellCost, "LootMagnet", false, true);
@@ -341,7 +341,7 @@ namespace LootMagnet
                     __instance.gameObject.SetActive(false);
 
                 }
-                Mod.Log.Info?.Write("All items sold");
+                Mod.Log.Info?.Log("All items sold");
 
             }
         }

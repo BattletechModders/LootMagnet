@@ -24,13 +24,13 @@ namespace LootMagnet
             // find all existing chassis variants that match this name
             List<ChassisDef> matchingChassis = sim.GetAllInventoryMechDefs()
                 .Where(x => ParseName(x.Description.Name) == mechName.ToLower()).ToList();
-            Mod.Log.Debug?.Write("Matching chassis:");
-            matchingChassis.Do(chassisDef => Mod.Log.Debug?.Write($"\t{chassisDef.Description.Name}"));
+            Mod.Log.Debug?.Log("Matching chassis:");
+            matchingChassis.Do(chassisDef => Mod.Log.Debug?.Log($"\t{chassisDef.Description.Name}"));
             // aggregate the total count of matching chassis variants
             int count = 0;
             foreach (ChassisDef chassis in matchingChassis)
             {
-                Mod.Log.Debug?.Write($"{chassis.Description.Name}, parsed {ParseName(chassis.Description.Name)}");
+                Mod.Log.Debug?.Log($"{chassis.Description.Name}, parsed {ParseName(chassis.Description.Name)}");
                 string id = chassis.Description.Id.Replace("chassisdef", "mechdef");
                 count += sim.GetItemCount(id, "MECHPART", SimGameState.ItemCountType.UNDAMAGED_ONLY);
             }
@@ -56,7 +56,7 @@ namespace LootMagnet
                 string localItemName = new Text(displayName).ToString();
                 string localItemAndQuantity =
                     new Text(
-                        Mod.Config.DialogText[ModConfig.DT_ITEM_AND_QUANTITY], new object[] { localItemName, sDef.Count }
+                        Mod.LocalizedText.DialogText[ModText.DT_ITEM_AND_QUANTITY], [localItemName, sDef.Count]
                         ).ToString();
                 localItemAndQuantity = AppendExistingPartialCount(localItemAndQuantity);
                 heldbackItemsDesc.Add(localItemAndQuantity);
@@ -70,7 +70,7 @@ namespace LootMagnet
                 string localItemName = new Text(displayName).ToString();
                 string localItemAndQuantity =
                     new Text(
-                        Mod.Config.DialogText[ModConfig.DT_ITEM_AND_QUANTITY], new object[] { localItemName, sDef.Count }
+                        Mod.LocalizedText.DialogText[ModText.DT_ITEM_AND_QUANTITY], [localItemName, sDef.Count]
                         ).ToString();
                 compItemsDesc.Add(localItemAndQuantity);
             }
@@ -79,26 +79,26 @@ namespace LootMagnet
             int acceptRepMod = Mod.Random.Next(Mod.Config.Holdback.ReputationRange[0], Mod.Config.Holdback.ReputationRange[1]);
             int refuseRepMod = Mod.Random.Next(Mod.Config.Holdback.ReputationRange[0], Mod.Config.Holdback.ReputationRange[1]);
             int disputeRepMod = Mod.Random.Next(Mod.Config.Holdback.ReputationRange[0], Mod.Config.Holdback.ReputationRange[1]);
-            Mod.Log.Debug?.Write($"Reputation modifiers - accept:{acceptRepMod} refuse:{refuseRepMod} dispute:{disputeRepMod}");
+            Mod.Log.Debug?.Log($"Reputation modifiers - accept:{acceptRepMod} refuse:{refuseRepMod} dispute:{disputeRepMod}");
 
             Dispute dispute = new Dispute(ModState.Contract.InitialContractValue, ModState.Contract.Name);
             void acceptAction() { AcceptAction(acceptRepMod); }
             void refuseAction() { RefuseAction(refuseRepMod); }
             void disputeAction() { DisputeAction(dispute); }
 
-            string localDialogTitle = new Text(Mod.Config.DialogText[ModConfig.DT_DISPUTE_TITLE]).ToString();
+            string localDialogTitle = new Text(Mod.LocalizedText.DialogText[ModText.DT_DISPUTE_TITLE]).ToString();
             string localDialogText = new Text(
-                Mod.Config.DialogText[ModConfig.DT_DISPUTE_TEXT], new object[] {
+                Mod.LocalizedText.DialogText[ModText.DT_DISPUTE_TEXT], [
                     ModState.Employer, heldbackDescs, compDescs, refuseRepMod, acceptRepMod,
                     SimGameState.GetCBillString(dispute.MRBFees), dispute.SuccessChance,
                     Mod.Config.Holdback.DisputePicks[0], Mod.Config.Holdback.DisputePicks[1],
                     (100 - dispute.SuccessChance),
                     Mod.Config.Holdback.DisputePicks[0], Mod.Config.Holdback.DisputePicks[1],
-                }
+                ]
                 ).ToString();
-            string localButtonRefuse = new Text(Mod.Config.DialogText[ModConfig.DT_BUTTON_REFUSE]).ToString();
-            string localButtonAccept = new Text(Mod.Config.DialogText[ModConfig.DT_BUTTON_ACCEPT]).ToString();
-            string localButtonDispute = new Text(Mod.Config.DialogText[ModConfig.DT_BUTTON_DISPUTE]).ToString();
+            string localButtonRefuse = new Text(Mod.LocalizedText.DialogText[ModText.DT_BUTTON_REFUSE]).ToString();
+            string localButtonAccept = new Text(Mod.LocalizedText.DialogText[ModText.DT_BUTTON_ACCEPT]).ToString();
+            string localButtonDispute = new Text(Mod.LocalizedText.DialogText[ModText.DT_BUTTON_DISPUTE]).ToString();
             GenericPopup gp = GenericPopupBuilder.Create(localDialogTitle, localDialogText)
                 .AddButton(localButtonRefuse, refuseAction, true, null)
                 .AddButton(localButtonAccept, acceptAction, true, null)
@@ -116,27 +116,27 @@ namespace LootMagnet
             int repBefore = sgs.GetRawReputation(ModState.Employer);
             sgs.AddReputation(ModState.Employer, reputationModifier, false);
             ModState.EmployerRepRaw = sgs.GetRawReputation(ModState.Employer);
-            Mod.Log.Info?.Write($"Player accepted holdback. {ModState.Employer} reputation {repBefore} + {reputationModifier} modifier = {ModState.EmployerRepRaw}.");
+            Mod.Log.Info?.Log($"Player accepted holdback. {ModState.Employer} reputation {repBefore} + {reputationModifier} modifier = {ModState.EmployerRepRaw}.");
 
             // Remove the disputed items
-            Mod.Log.Debug?.Write("  -- Removing disputed items.");
+            Mod.Log.Debug?.Log("  -- Removing disputed items.");
             foreach (SalvageDef sDef in ModState.HeldbackParts)
             {
                 Helper.RemoveSalvage(sDef);
             }
 
             // Update quantities of compensation parts
-            Mod.Log.Debug?.Write("  -- Updating quantities on compensation parts.");
+            Mod.Log.Debug?.Log("  -- Updating quantities on compensation parts.");
             foreach (SalvageDef compSDef in ModState.CompensationParts)
             {
-                Mod.Log.Debug?.Write($"   compensation salvageDef:{compSDef.Description.Name} with quantity:{compSDef.Count}");
+                Mod.Log.Debug?.Log($"   compensation salvageDef:{compSDef.Description.Name} with quantity:{compSDef.Count}");
                 foreach (SalvageDef sDef in ModState.PotentialSalvage)
                 {
-                    Mod.Log.Debug?.Write($"   salvageDef:{sDef.Description.Name} with quantity:{sDef.Count}");
+                    Mod.Log.Debug?.Log($"   salvageDef:{sDef.Description.Name} with quantity:{sDef.Count}");
 
                     if (compSDef.RewardID == sDef.RewardID)
                     {
-                        Mod.Log.Info?.Write($"   Matched compensation target, updating quantity to: {compSDef.Count + sDef.Count}");
+                        Mod.Log.Info?.Log($"   Matched compensation target, updating quantity to: {compSDef.Count + sDef.Count}");
                         sDef.Count = sDef.Count + compSDef.Count;
                         break;
                     }
@@ -157,7 +157,7 @@ namespace LootMagnet
             int repBefore = sgs.GetRawReputation(ModState.Employer);
             sgs.AddReputation(ModState.Employer, reputationModifier, false);
             ModState.EmployerRepRaw = sgs.GetRawReputation(ModState.Employer);
-            Mod.Log.Info?.Write($"Player refused holdback. {ModState.Employer} reputation {repBefore} + {reputationModifier} modifier = {ModState.EmployerRepRaw}.");
+            Mod.Log.Info?.Log($"Player refused holdback. {ModState.Employer} reputation {repBefore} + {reputationModifier} modifier = {ModState.EmployerRepRaw}.");
 
             // Roll up any remaining salvage and widget-tize it
             List<SalvageDef> rolledUpSalvage = Helper.RollupSalvage(ModState.PotentialSalvage);
@@ -168,19 +168,19 @@ namespace LootMagnet
 
         public static void DisputeAction(Dispute dispute)
         {
-            Mod.Log.Info?.Write($"Player disputed holdback.");
+            Mod.Log.Info?.Log($"Player disputed holdback.");
 
             SimGameState sgs = UnityGameInstance.BattleTechGame.Simulation;
-            Mod.Log.Info?.Write($"  Dispute legal fees:{dispute.MRBFees}");
+            Mod.Log.Info?.Log($"  Dispute legal fees:{dispute.MRBFees}");
             sgs.AddFunds(dispute.MRBFees, $"MRB Legal Fees re: {ModState.Contract.Name}", false);
 
             Dispute.Outcome outcome = dispute.GetOutcome();
             if (outcome == Dispute.Outcome.SUCCESS)
             {
-                Mod.Log.Info?.Write($"DISPUTE SUCCESS: Player keeps disputed salvage and gains {dispute.Picks} items from compensation pool.");
+                Mod.Log.Info?.Log($"DISPUTE SUCCESS: Player keeps disputed salvage and gains {dispute.Picks} items from compensation pool.");
 
                 // Update quantities of compensation parts
-                Mod.Log.Debug?.Write("  -- Updating quantities on compensation parts.");
+                Mod.Log.Debug?.Log("  -- Updating quantities on compensation parts.");
                 List<string> compItemsDesc = new List<string>();
                 int loopCount = 0;
                 foreach (SalvageDef compSDef in ModState.CompensationParts)
@@ -188,19 +188,19 @@ namespace LootMagnet
                     if (loopCount < dispute.Picks) { loopCount++; }
                     else { break; }
 
-                    Mod.Log.Debug?.Write($"   compensation salvageDef:{compSDef.Description.Name} with quantity:{compSDef.Count}");
+                    Mod.Log.Debug?.Log($"   compensation salvageDef:{compSDef.Description.Name} with quantity:{compSDef.Count}");
                     foreach (SalvageDef sDef in ModState.PotentialSalvage)
                     {
-                        Mod.Log.Debug?.Write($"   salvageDef:{sDef.Description.Name} with quantity:{sDef.Count}");
+                        Mod.Log.Debug?.Log($"   salvageDef:{sDef.Description.Name} with quantity:{sDef.Count}");
 
                         if (compSDef.RewardID == sDef.RewardID)
                         {
-                            Mod.Log.Debug?.Write($"   Matched compensation target, updating quantity to: {compSDef.Count + sDef.Count}");
+                            Mod.Log.Debug?.Log($"   Matched compensation target, updating quantity to: {compSDef.Count + sDef.Count}");
 
                             string localItemName = new Text(compSDef.Description.Name).ToString();
                             string localItemAndQuantity =
                                 new Text(
-                                    Mod.Config.DialogText[ModConfig.DT_ITEM_AND_QUANTITY], new object[] { localItemName, compSDef.Count }
+                                    Mod.LocalizedText.DialogText[ModText.DT_ITEM_AND_QUANTITY], [localItemName, compSDef.Count]
                                     ).ToString();
                             compItemsDesc.Add(localItemAndQuantity);
                             sDef.Count = sDef.Count + compSDef.Count;
@@ -211,11 +211,11 @@ namespace LootMagnet
                 string compDescs = " -" + string.Join("\n -", compItemsDesc.ToArray());
 
                 // Display the confirmation screen
-                string localDialogTitle = new Text(Mod.Config.DialogText[ModConfig.DT_SUCCESS_TITLE]).ToString();
+                string localDialogTitle = new Text(Mod.LocalizedText.DialogText[ModText.DT_SUCCESS_TITLE]).ToString();
                 string localDialogText = new Text(
-                    Mod.Config.DialogText[ModConfig.DT_SUCCESS_TEXT], new object[] { compDescs }
+                    Mod.LocalizedText.DialogText[ModText.DT_SUCCESS_TEXT], [compDescs]
                 ).ToString();
-                string localButtonOk = new Text(Mod.Config.DialogText[ModConfig.DT_BUTTON_OK]).ToString();
+                string localButtonOk = new Text(Mod.LocalizedText.DialogText[ModText.DT_BUTTON_OK]).ToString();
                 GenericPopupBuilder.Create(localDialogTitle, localDialogText)
                     .AddButton("OK")
                     .Render();
@@ -223,17 +223,17 @@ namespace LootMagnet
             }
             else
             {
-                Mod.Log.Info?.Write($"DISPUTE FAILURE: Player loses disputed items, and {dispute.Picks} items from the salvage pool.");
+                Mod.Log.Info?.Log($"DISPUTE FAILURE: Player loses disputed items, and {dispute.Picks} items from the salvage pool.");
 
                 // Remove the disputed items
-                Mod.Log.Debug?.Write("  -- Removing disputed items.");
+                Mod.Log.Debug?.Log("  -- Removing disputed items.");
                 foreach (SalvageDef sDef in ModState.HeldbackParts)
                 {
                     Helper.RemoveSalvage(sDef);
                 }
 
                 // Update quantities of compensation parts
-                Mod.Log.Debug?.Write("  -- Determining dispute failure picks.");
+                Mod.Log.Debug?.Log("  -- Determining dispute failure picks.");
                 List<SalvageDef> disputePicks = new List<SalvageDef>();
                 List<SalvageDef> components = ModState.PotentialSalvage.Where(sd => sd.Type == SalvageDef.SalvageType.COMPONENT).ToList();
                 components.Sort(new Helper.SalvageDefByCostDescendingComparer());
@@ -243,7 +243,7 @@ namespace LootMagnet
                     if (loopCount < dispute.Picks) { loopCount++; }
                     else { break; }
 
-                    Mod.Log.Debug?.Write($"   dispute fail salvageDef:{compDef.Description.Name} with quantity:{compDef.Count}");
+                    Mod.Log.Debug?.Log($"   dispute fail salvageDef:{compDef.Description.Name} with quantity:{compDef.Count}");
                     disputePicks.Add(compDef);
                     ModState.PotentialSalvage.Remove(compDef);
                 }
@@ -263,12 +263,12 @@ namespace LootMagnet
                 string disputeDescs = " -" + string.Join("\n -", disputeDesc.ToArray());
 
                 // Display the configmration screen
-                string localDialogTitle = new Text(Mod.Config.DialogText[ModConfig.DT_FAILED_TITLE]).ToString();
+                string localDialogTitle = new Text(Mod.LocalizedText.DialogText[ModText.DT_FAILED_TITLE]).ToString();
                 string localDialogText = new Text(
-                    Mod.Config.DialogText[ModConfig.DT_FAILED_TEXT], new object[] {
+                    Mod.LocalizedText.DialogText[ModText.DT_FAILED_TEXT], [
                         ModState.Employer, sgs.CompanyName, heldbackDescs, disputeDescs
-                    }).ToString();
-                string localButtonOk = new Text(Mod.Config.DialogText[ModConfig.DT_BUTTON_OK]).ToString();
+                    ]).ToString();
+                string localButtonOk = new Text(Mod.LocalizedText.DialogText[ModText.DT_BUTTON_OK]).ToString();
                 GenericPopupBuilder.Create(localDialogTitle, localDialogText)
                     .AddButton(localButtonOk)
                     .Render();
@@ -302,9 +302,9 @@ namespace LootMagnet
 
             string localItemName = new Text(salvageDef.Description.Name).ToString();
             string localItemAndQuantity = new Text(
-                    Mod.Config.DialogText[ModConfig.DT_ITEM_AND_QUANTITY], new object[] { localItemName, quantity }
+                    Mod.LocalizedText.DialogText[ModText.DT_ITEM_AND_QUANTITY], new object[] { localItemName, quantity }
                 ).ToString();
-            DescriptionDef newDescDef = new DescriptionDef(
+            DescriptionDef newDescDef = new(
                 salvageDef.Description.Id,
                 salvageDef.Description.Name,
                 salvageDef.Description.Details,

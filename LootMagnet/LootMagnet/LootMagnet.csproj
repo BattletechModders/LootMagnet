@@ -27,9 +27,9 @@
 		<AssemblyTitle>LootMagnet</AssemblyTitle>
 		<Product>LootMagnet</Product>
 		<Copyright>Copyright ©  2021</Copyright>
-    <AssemblyVersion>8.0.5</AssemblyVersion>
-    <FileVersion>8.0.5</FileVersion>
-    <LangVersion>11</LangVersion>
+    <AssemblyVersion>8.1.0</AssemblyVersion>
+    <FileVersion>8.1.0</FileVersion>
+    <LangVersion>12</LangVersion>
 	</PropertyGroup>
 
   <Target Name="AfterBuildMigrated" AfterTargets="CopyFilesToOutputDirectory">
@@ -43,12 +43,12 @@
     <PublicizerRuntimeStrategies>Unsafe</PublicizerRuntimeStrategies>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Krafs.Publicizer" Version="2.2.1" />
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.2" />
     <Publicize Include="Assembly-CSharp;UnityEngine.UI" />
   </ItemGroup>
 
 	<ItemGroup>
-    <PackageReference Include="HarmonyX" Version="2.10.1">
+    <PackageReference Include="HarmonyX" Version="2.16.1">
       <PrivateAssets>all</PrivateAssets>
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
@@ -67,7 +67,8 @@
 			<Private>False</Private>
 		</Reference>		
 		<Reference Include="CustomLocalSettings">
-		  <HintPath>..\..\..\..\Mods\Core\CustomLocalSettings\CustomLocalSettings.dll</HintPath>
+		  <HintPath>$(DeployedModPath)\..\CustomLocalSettings\CustomLocalSettings.dll</HintPath>
+      <Private>False</Private>
 		</Reference>
 		<Reference Include="IRBTModUtils">
 			<HintPath>$(DeployedModPath)\..\IRBTModUtils\IRBTModUtils.dll</HintPath>
@@ -76,6 +77,10 @@
 		<Reference Include="InControl">
 			<Private>False</Private>
 		</Reference>
+    <Reference Include="ModTek">
+      <HintPath>$(DeployedModPath)\..\..\ModTek\lib\ModTek.dll</HintPath>
+      <Private>False</Private>
+    </Reference>    
 		<Reference Include="Newtonsoft.Json">
 			<Private>False</Private>
 		</Reference>

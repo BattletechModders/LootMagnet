@@ -1,8 +1,18 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-  
-  	<Target Name="ValidateBattleTechGameDir" Condition="'$(BattleTechGameDir)' == '' Or !Exists('$(BattleTechGameDir)')">
-		<Error Text="BattleTechGameDir variable not set properly" />
-	</Target>
+
+  <Target Name="ValidateBattleTechGameDir" Condition="'$(BattleTechGameDir)' == '' Or !Exists('$(BattleTechGameDir)')">
+    <Error Text="BattleTechGameDir variable not set properly" />
+  </Target>
+
+  <PropertyGroup Condition="'$(DeployedModPath)' == '' And Exists('$(BattleTechGameDir)\Mods\Core\LootMagnet')">
+    <!-- Modpack -->
+    <DeployedModPath>$(BattleTechGameDir)\Mods\Core\LootMagnet</DeployedModPath>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(DeployedModPath)' == '' And Exists('$(BattleTechGameDir)\Mods\LootMagnet')">
+    <!-- flat dir -->
+    <DeployedModPath>$(BattleTechGameDir)\Mods\LootMagnet</DeployedModPath>
+  </PropertyGroup>
 
   <PropertyGroup>
     <OutputType>Library</OutputType>
@@ -19,26 +29,41 @@
     <AssemblyTitle>LootMagnet</AssemblyTitle>
     <Product>LootMagnet</Product>
     <Copyright>Copyright ©  2021</Copyright>
-    <AssemblyVersion>8.0.0</AssemblyVersion>
-    <FileVersion>8.0.0</FileVersion>
-    <LangVersion>11</LangVersion>
+    <AssemblyVersion>8.1.0</AssemblyVersion>
+    <FileVersion>8.1.0</FileVersion>
+    <LangVersion>12</LangVersion>
   </PropertyGroup>
 
   <Import Project="$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets"
 		Condition="Exists('$(VSToolsPath)\TeamTest\Microsoft.TestTools.targets')" />
   <ItemGroup>
-    <PackageReference Include="MSTest.TestAdapter" Version="3.0.2" />
-    <PackageReference Include="MSTest.TestFramework" Version="3.0.2" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.5.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <!--
+    <PackageReference Include="MSTest.TestAdapter" Version="2.1.2" />
+    <PackageReference Include="MSTest.TestFramework" Version="2.1.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="16.0.1" />
+    -->
   </ItemGroup>
 
   <ItemGroup>
     <!-- Assets need to be private / included for testing purposes. Do not ship them-->
-    <PackageReference Include="HarmonyX" Version="2.10.1">
+    <PackageReference Include="HarmonyX" Version="2.16.1">
     </PackageReference>
 
     <Reference Include="Assembly-CSharp">
+      <Private>True</Private>
     </Reference>
+
+    <Reference Include="IRBTModUtils">
+      <HintPath>$(DeployedModPath)\..\IRBTModUtils\IRBTModUtils.dll</HintPath>
+    </Reference>
+    <Reference Include="ModTek">
+      <HintPath>$(DeployedModPath)\..\..\ModTek\lib\ModTek.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+
     <Reference Include="System">
       <Private>False</Private>
     </Reference>
@@ -46,9 +71,6 @@
       <Private>False</Private>
     </Reference>
 
-    <Reference Include="IRBTModUtils">
-      <HintPath>$(DeployedModPath)\..\IRBTModUtils\IRBTModUtils.dll</HintPath>
-    </Reference>
     <Reference Include="UnityEngine.CoreModule">
     </Reference>
   </ItemGroup>

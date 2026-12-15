@@ -14,7 +14,6 @@ namespace LootMagnetTests
         public static void ClassInitialize(TestContext testContext)
         {
             Mod.Config = new ModConfig();
-            Mod.Log = new DeferringLogger(testContext.DeploymentDirectory, "test", true, true);
         }
 
         [TestMethod]

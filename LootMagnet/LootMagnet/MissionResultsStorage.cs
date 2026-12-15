@@ -32,48 +32,48 @@ namespace LootMagnet
     //  public static HashSet<string> GetCompatibleChassis(string chassisId, SimGameState sim) {
     //    HashSet<string> result = new HashSet<string>();
     //    result.Add(chassisId);
-    //    Mod.Log.Debug?.Write("GetCompatibleChassis '" + chassisId + "'");
+    //    Mod.Log.Debug?.Log("GetCompatibleChassis '" + chassisId + "'");
     //    if (GetPrefabId_mi != null && GetMDefFromCDef_mi != null) {
     //      try {
     //        string mechDefId = (string)GetMDefFromCDef_mi.Invoke(null, new object[] { chassisId });
-    //        Mod.Log.Debug?.Write("mechDefId '" + mechDefId + "'");
+    //        Mod.Log.Debug?.Log("mechDefId '" + mechDefId + "'");
     //        if (sim.DataManager.MechDefs.TryGet(mechDefId, out var mechDef)) {
     //          string prefabId = (string)GetPrefabId_mi.Invoke(null, new object[] { mechDef });
-    //          Mod.Log.Debug?.Write("prefabId '" + prefabId + "'");
+    //          Mod.Log.Debug?.Log("prefabId '" + prefabId + "'");
     //          List<ChassisDef> chassisDefs = sim.GetAllInventoryMechDefs(true);
     //          foreach (ChassisDef chassis in chassisDefs) {
     //            mechDefId = (string)GetMDefFromCDef_mi.Invoke(null, new object[] { chassis.Description.Id });
-    //            Mod.Log.Debug?.Write(" chassis '" + chassis.Description.Id + "' mechDef " + mechDefId);
+    //            Mod.Log.Debug?.Log(" chassis '" + chassis.Description.Id + "' mechDef " + mechDefId);
     //            if (sim.DataManager.MechDefs.TryGet(mechDefId, out var compatibleMechDef)) {
     //              string compatiblePrefabId = (string)GetPrefabId_mi.Invoke(null, new object[] { compatibleMechDef });
-    //              Mod.Log.Debug?.Write(" prefabId " + compatiblePrefabId);
+    //              Mod.Log.Debug?.Log(" prefabId " + compatiblePrefabId);
     //              if (compatiblePrefabId == prefabId) { result.Add(chassis.Description.Id); }
     //            }
     //          }
     //        }
     //      } catch (Exception e) {
-    //        Mod.Log.Error?.Write(e);
+    //        Mod.Log.Error?.Log(e);
     //      }
     //    }
     //    foreach (string id in result) {
-    //      Mod.Log.Debug?.Write(id);
+    //      Mod.Log.Debug?.Log(id);
     //    }
     //    return result;
     //  }
     //  public static void DetectAPI() {
     //    foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies()) {
     //      if (assembly.FullName.StartsWith("CustomSalvage")) {
-    //        Mod.Log.Debug?.Write("CustomSalvage assembly found " + assembly.FullName);
+    //        Mod.Log.Debug?.Log("CustomSalvage assembly found " + assembly.FullName);
     //        Type ChassisHandler = assembly.GetType("CustomSalvage.ChassisHandler");
     //        if (ChassisHandler != null) {
-    //          Mod.Log.Debug?.Write("ChassisHandler type found " + ChassisHandler.FullName);
+    //          Mod.Log.Debug?.Log("ChassisHandler type found " + ChassisHandler.FullName);
     //          GetPrefabId_mi = ChassisHandler.GetMethod("GetPrefabId", BindingFlags.Static | BindingFlags.Public);
     //          if (GetPrefabId_mi != null) {
-    //            Mod.Log.Debug?.Write("ChassisHandler.GetCompatible method found " + GetPrefabId_mi.Name);
+    //            Mod.Log.Debug?.Log("ChassisHandler.GetCompatible method found " + GetPrefabId_mi.Name);
     //          }
     //          GetMDefFromCDef_mi = ChassisHandler.GetMethod("GetMDefFromCDef", BindingFlags.Static | BindingFlags.Public);
     //          if (GetMDefFromCDef_mi != null) {
-    //            Mod.Log.Debug?.Write("ChassisHandler.GetMDefFromCDef method found " + GetMDefFromCDef_mi.Name);
+    //            Mod.Log.Debug?.Log("ChassisHandler.GetMDefFromCDef method found " + GetMDefFromCDef_mi.Name);
     //          }
     //        }
     //        break;
@@ -106,13 +106,13 @@ namespace LootMagnet
                 }
                 catch (Exception e)
                 {
-                    Mod.Log.Error?.Write(e);
+                    Mod.Log.Error?.Log(e);
                 }
             }
-            Mod.Log.Debug?.Write("GetCompatibleChassis " + chassisId);
+            Mod.Log.Debug?.Log("GetCompatibleChassis " + chassisId);
             foreach (string id in result)
             {
-                Mod.Log.Debug?.Write(" '" + id + "'");
+                Mod.Log.Debug?.Log(" '" + id + "'");
             }
             return result;
         }
@@ -122,29 +122,29 @@ namespace LootMagnet
             {
                 if (assembly.FullName.StartsWith("CustomSalvage, Version="))
                 {
-                    Mod.Log.Info?.Write("CustomSalvage assembly found " + assembly.FullName);
+                    Mod.Log.Info?.Log("CustomSalvage assembly found " + assembly.FullName);
                     Type ChassisHandler = assembly.GetType("CustomSalvage.ChassisHandler");
                     if (ChassisHandler != null)
                     {
-                        Mod.Log.Info?.Write("ChassisHandler type found " + ChassisHandler.FullName);
+                        Mod.Log.Info?.Log("ChassisHandler type found " + ChassisHandler.FullName);
                         GetCompatible_mi = ChassisHandler.GetMethod("GetCompatible", BindingFlags.Static | BindingFlags.Public);
                         if (GetCompatible_mi != null)
                         {
-                            Mod.Log.Info?.Write("ChassisHandler.GetCompatible method found " + GetCompatible_mi.Name);
+                            Mod.Log.Info?.Log("ChassisHandler.GetCompatible method found " + GetCompatible_mi.Name);
                         }
                         RegisterMechDef_mi = ChassisHandler.GetMethod("RegisterMechDef", BindingFlags.Static | BindingFlags.Public);
                         if (RegisterMechDef_mi != null)
                         {
-                            Mod.Log.Info?.Write("ChassisHandler.RegisterMechDef method found " + RegisterMechDef_mi.Name);
+                            Mod.Log.Info?.Log("ChassisHandler.RegisterMechDef method found " + RegisterMechDef_mi.Name);
                         }
                     }
                     Type FullUnitSalvageHelper = assembly.GetType("CustomSalvage.FullUnitSalvageHelper");
                     if (FullUnitSalvageHelper != null) { 
-                        Mod.Log.Info?.Write($"CustomSalvage.FullUnitSalvageHelper found");
+                        Mod.Log.Info?.Log($"CustomSalvage.FullUnitSalvageHelper found");
                         MethodInfo RegisterDelegates = AccessTools.Method(FullUnitSalvageHelper, "RegisterDelegates");
                         if (RegisterDelegates != null)
                         {
-                            Mod.Log.Info?.Write($"CustomSalvage.FullUnitSalvageHelper.RegisterDelegates found");
+                            Mod.Log.Info?.Log($"CustomSalvage.FullUnitSalvageHelper.RegisterDelegates found");
                             RegisterDelegates.Invoke(null, new object[] { "LootMagneet" , (Func<MechDef, int>)Helper.GetChassisSalvageSlotsCount, (Func<List<MechComponentDef>, int>)Helper.GetInventorySalvageSlotsCount });
                         }
                     }
@@ -161,14 +161,14 @@ namespace LootMagnet
         public HashSet<string> compatibleChassis { get; set; } = null;
         public void OnPointerClick()
         {
-            Mod.Log.Info?.Write("SalvageStorageChassisWidget.OnPointerClick " + chassisId);
+            Mod.Log.Info?.Log("SalvageStorageChassisWidget.OnPointerClick " + chassisId);
             if (compatibleChassis == null)
             {
                 compatibleChassis = CustomSalvageHelper.GetCompatibleChassis(chassisId);
             }
             foreach (string chID in compatibleChassis)
             {
-                Mod.Log.Info?.Write(" " + chID);
+                Mod.Log.Info?.Log(" " + chID);
             }
             if (parent != null)
             {
@@ -184,11 +184,11 @@ namespace LootMagnet
         }
         public void OnPointerEnter()
         {
-            Mod.Log.Debug?.Write("SalvageStorageChassisWidget.OnPointerEnter " + chassisId);
+            Mod.Log.Debug?.Log("SalvageStorageChassisWidget.OnPointerEnter " + chassisId);
         }
         public void OnPointerExit()
         {
-            Mod.Log.Info?.Write("SalvageStorageChassisWidget.OnPointerExit " + chassisId);
+            Mod.Log.Info?.Log("SalvageStorageChassisWidget.OnPointerExit " + chassisId);
         }
     }
     public class SalavageStorageWidget : MonoBehaviour, IMechLabDropTarget
@@ -214,56 +214,56 @@ namespace LootMagnet
         }
         public bool OnAddItem(IMechLabDraggableItem item, bool validate)
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OnAddItem " + item.GetType().Name);
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OnAddItem " + item.GetType().Name);
             return true;
         }
         public void OnButtonClicked(IMechLabDraggableItem item)
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OnButtonClicked " + item.GetType().Name);
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OnButtonClicked " + item.GetType().Name);
         }
         public void OnButtonDoubleClicked(IMechLabDraggableItem item)
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OnButtonDoubleClicked " + item.GetType().Name);
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OnButtonDoubleClicked " + item.GetType().Name);
         }
         public void OnDrag(PointerEventData eventData)
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OnDrag");
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OnDrag");
         }
         public bool OnItemGrab(IMechLabDraggableItem item, PointerEventData eventData)
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OnItemGrab " + item.GetType().Name);
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OnItemGrab " + item.GetType().Name);
             return false;
         }
         public void OnItemHoverEnter(IMechLabDraggableItem item, PointerEventData eventData)
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OnItemHoverEnter " + item.GetType().Name);
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OnItemHoverEnter " + item.GetType().Name);
         }
         public void OnItemHoverExit(IMechLabDraggableItem item, PointerEventData eventData)
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OnItemHoverExit " + item.GetType().Name);
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OnItemHoverExit " + item.GetType().Name);
         }
         public void OnMechLabDrop(PointerEventData eventData, MechLabDropTargetType addToType)
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OnMechLabDrop " + addToType);
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OnMechLabDrop " + addToType);
         }
         public bool OnRemoveItem(IMechLabDraggableItem item, bool validate)
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OnRemoveItem " + item.GetType().Name);
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OnRemoveItem " + item.GetType().Name);
             return false;
         }
         public void OrderItemRepair(IMechLabDraggableItem item)
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OrderItemRepair " + item.GetType().Name);
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OrderItemRepair " + item.GetType().Name);
         }
         public void SetRaycastBlockerActive(bool isActive)
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.SetRaycastBlockerActive " + isActive);
+            Mod.Log.Debug?.Log("SalavageStorageWidget.SetRaycastBlockerActive " + isActive);
         }
         public HBSDOTweenButton storageButton { get; set; } = null;
         public HBSDOTweenButton inventoryButton { get; set; } = null;
         public void OnStorageButton()
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OnStorageButton");
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OnStorageButton");
             try
             {
                 this.inventoryWidget?.gameObject.SetActive(false);
@@ -322,7 +322,7 @@ namespace LootMagnet
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e);
+                Mod.Log.Error?.Log(e);
             }
         }
         public void SelectInventoryItem(InventoryItemElement item)
@@ -330,13 +330,13 @@ namespace LootMagnet
         }
         public void OnFilterButtonClicked()
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OnFilterButtonClicked");
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OnFilterButtonClicked");
             inventoryWidget.OnFilterButtonClicked("Ammo");
         }
 
         public void OnInventoryButton()
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OnInventoryButton");
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OnInventoryButton");
             try
             {
                 this.storageWidget?.gameObject.SetActive(false);
@@ -445,7 +445,7 @@ namespace LootMagnet
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e);
+                Mod.Log.Error?.Log(e);
             }
         }
         public void Init(AAR_SalvageScreen salvageScreen)
@@ -500,7 +500,7 @@ namespace LootMagnet
         }
         public void OnDestroy()
         {
-            Mod.Log.Debug?.Write("SalavageStorageWidget.OnDestroy");
+            Mod.Log.Debug?.Log("SalavageStorageWidget.OnDestroy");
             if (this.storageWidget != null) { storageWidget = null; }
             if (this.inventoryWidget != null) { inventoryWidget = null; }
             if (storageWidgetGO != null) { GameObject.Destroy(storageWidgetGO); storageWidgetGO = null; }
@@ -543,7 +543,7 @@ namespace LootMagnet
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e);
+                Mod.Log.Error?.Log(e);
             }
         }
     }
@@ -589,7 +589,7 @@ namespace LootMagnet
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e);
+                Mod.Log.Error?.Log(e);
             }
         }
     }
@@ -612,7 +612,7 @@ namespace LootMagnet
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e);
+                Mod.Log.Error?.Log(e);
             }
         }
     }
@@ -633,7 +633,7 @@ namespace LootMagnet
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e);
+                Mod.Log.Error?.Log(e);
             }
         }
     }
@@ -654,7 +654,7 @@ namespace LootMagnet
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e);
+                Mod.Log.Error?.Log(e);
             }
         }
     }
@@ -675,7 +675,7 @@ namespace LootMagnet
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e);
+                Mod.Log.Error?.Log(e);
             }
         }
     }
